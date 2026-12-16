@@ -1,0 +1,73 @@
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Langırt World</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:radial-gradient(ellipse at center,#22334b,#050b16 78%);color:white;font:600 14px system-ui;overflow:hidden}canvas{position:fixed;inset:0;z:-1}button,select{font:inherit;color:white;background:#21324a;border:1px solid #ffffff26;border-radius:12px;padding:10px;cursor:pointer}button:active{transform:scale(.95)}header,footer{position:absolute;left:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 4vw;height:12vh}footer{bottom:0;font-size:clamp(10px,2.6vh,15px)}header button{padding:5px 14px}strong{color:#53deff}em{color:#ff686e}b{font-size:5vh;letter-spacing:4px}section{position:absolute;inset:0;background:linear-gradient(90deg,#070e1efa 12%,#081120ee 37%,transparent 85%);display:flex;align-items:center;padding-left:6vw}article{width:min(340px,43vw);display:grid;gap:2vh}h1{font:italic 1000 min(7vw,11vh)/.89 Arial;margin:1vh 0;letter-spacing:-.055em}i{color:#b9fc54}small{letter-spacing:3px;color:#abe9ff}#go{background:#b9fc54;color:#122219;font-weight:900}select{width:100%}#note{position:absolute;top:42%;width:100%;text-align:center;font:bold 10vh Arial;text-shadow:0 3px 14px black;pointer-events:none} [hidden]{display:none}#rotate{display:none}@media(orientation:portrait){#rotate{display:grid;position:fixed;inset:0;background:#09152a;place-items:center}}
+</style>
+<header><strong>MAVİ</strong><b id=score>0 : 0</b><em>KIRMIZI</em><button id=pause>Ⅱ</button></header>
+<footer><strong>↕ Sürükle · Dokun ve vur</strong><span>5 GOL</span><em id=opp>CPU</em></footer><div id=note></div>
+<section id=menu><article><small id=statusText>03D / MASA FUTBOLU</small><h1>LANGIRT<br><i>WORLD</i></h1>
+<select id=mode><option>Tek oyuncu · Kolay</option><option selected>Tek oyuncu · Orta</option><option>Tek oyuncu · Zor</option><option>İki kişi · Aynı ekran</option></select>
+<select id=theme><option>Premium · Gece stadı</option><option>Gerçekçi · Ahşap</option><option>Arcade · Neon</option></select>
+<button id=go>MAÇA BAŞLA ▶</button><button id=again hidden>Yeni maç</button></article></section><div id=rotate>↻ Oynamak için telefonu yatay çevir</div>
+<script>/*ENGINE*/</script><script>
+const $=id=>document.getElementById(id),T=THREE,r=new T.WebGLRenderer({alpha:true,antialias:true}),s=new T.Scene,c=new T.OrthographicCamera(-10,10,6,-6,.1,100)
+document.body.append(r.domElement);r.setPixelRatio(Math.min(2,devicePixelRatio))
+function resize(){let a=innerWidth/innerHeight,w=Math.max(10,6.2*a);Object.assign(c,{left:-w,right:w,top:w/a,bottom:-w/a});c.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)}
+onresize=resize;resize()
+s.add(new T.HemisphereLight(0xffffff,0x879cc2,1.9));let sun=new T.DirectionalLight(0xfff4db,2.3);sun.position.set(-4,12,6);s.add(sun)
+function mesh(g,col,x,y,z,p=s){let m=new T.Mesh(g,new T.MeshStandardMaterial({color:col,roughness:.42}));m.position.set(x,y,z);p.add(m);return m}
+const box=(x,y,z,a,b,d,k,p)=>mesh(new T.BoxGeometry(a,b,d),k,x,y,z,p),orb=(x,y,z,a,k,p)=>mesh(new T.SphereGeometry(a,18,12),k,x,y,z,p),white=0xe1ffff,dark=0x101a2d,blue=0x00bfff,red=0xff354d
+let pitch=box(0,-.18,0,16,.34,8,0x006963),rails=[],stripes=[]
+for(let j=0;j<8;j++)stripes.push(box(-7.5+j*2,0,0,1,.01,8,0x08605e))
+function line(x,z,w,h){box(x,.013,z,w,.012,h,white)}
+line(0,0,.045,7.6)
+mesh(new T.RingGeometry(1.16,1.21,64),white,0,.025,0).rotation.x=-Math.PI/2
+for(let d of [-1,1]){
+rails.push(box(0,.13,d*4.23,16.9,.8,.46,dark));box(0,.55,d*4.23,16.9,.035,.06,0xbaff57)
+line(0,d*3.78,15.5,.04);line(d*7.72,0,.04,7.56);line(d*5.95,0,.04,4.6)
+for(let e of [-1,1]){line(d*6.85,e*2.3,1.8,.04);rails.push(box(d*8.22,.13,e*2.7,.44,.8,2.6,dark));box(d*8.5,.15,e*1.4,1,.48,.08,white)}
+box(d*8.97,.16,0,.1,.55,2.9,d<0?blue:red);box(d*8.5,-.1,0,1,.15,2.8,dark)}
+$('theme').onchange=()=>{let i=$('theme').selectedIndex;pitch.material.color.set([0x006963,0x32824a,0x553bb0][i]);stripes.forEach(m=>m.material.color.set([0x08605e,0x297642,0x493395][i]));rails.forEach(m=>m.material.color.set([dark,0x98552c,0xff259a][i]))}
+function shadow(a){let m=mesh(new T.CircleGeometry(a,20),0,0,.035,0);m.rotation.x=-Math.PI/2;m.material.transparent=true;m.material.opacity=.35;return m}
+let rows=[],sides=[{z:0,k:0},{z:0,k:0}]
+;[-7,-5,-3,-1,1,3,5,7].forEach((x,i)=>{
+let t=[0,0,1,0,1,0,1,1][i],n=[1,2,3,5,5,3,2,1][i],color=t?red:blue,g=new T.Group(),men=[]
+s.add(g);g.position.set(x,.78,0)
+mesh(new T.CylinderGeometry(.063,.063,10.9,14),0xc5d2e4,0,0,0,g).rotation.x=Math.PI/2
+mesh(new T.CylinderGeometry(.16,.16,1.15,16),color,0,0,t?-5:5,g).rotation.x=Math.PI/2
+for(let j=0;j<n;j++){let z=(j-(n-1)/2)*(n===5?1.4:2.55)
+box(0,0,z,.41,.54,.53,color,g);box(0,-.28,z,.34,.12,.42,white,g);box(0,-.51,z,.26,.37,.38,color,g);box(0,-.7,z,.36,.13,.45,dark,g);orb(0,.44,z,.215,0xffca92,g);orb(0,.55,z,.19,dark,g);men.push({z,h:shadow(.31)})}
+rows.push({x,t,g,men,limit:n===1?2.85:n===2?2.35:1})})
+let ball=orb(0,.24,0,.22,0xffee68),sh=shadow(.23),x=0,z=0,u=0,v=0,points=[0,0],running=false,started=false,delay=0,level=1
+function serve(d){x=z=0;u=d*5;v=Math.random()*6-3;delay=.85}
+function menu(end){running=false;started=!end;$('menu').hidden=false;$('mode').disabled=started;$('again').hidden=end;$('go').textContent=end?'MAÇA BAŞLA ▶':'DEVAM ET ▶'}
+$('pause').onclick=()=>menu(false)
+$('again').onclick=()=>{menu(true);$('statusText').textContent='YENİ MAÇ'}
+$('go').onclick=()=>{if(!started){points=[0,0];$('score').textContent='0 : 0';level=$('mode').selectedIndex;$('opp').textContent=level===3?'↕ Sürükle · Dokun ve vur':'CPU';serve(Math.random()<.5?1:-1);$('note').textContent='';sides.forEach(a=>a.z=a.k=0)}running=true;$('menu').hidden=true;$('statusText').textContent='MAÇ DURAKLATILDI'}
+document.onvisibilitychange=()=>{if(document.hidden&&running)menu(false)}
+let fingers=new Map(),clamp=(a,b)=>Math.max(-b,Math.min(b,a))
+r.domElement.onpointerdown=e=>{if(!running)return;let a=sides[+(level===3&&e.clientX>innerWidth/2)];a.k=.2;fingers.set(e.pointerId,{a,y:e.clientY,start:a.z});r.domElement.setPointerCapture(e.pointerId)}
+onpointermove=e=>{let f=fingers.get(e.pointerId);if(f)f.a.z=clamp(f.start+(e.clientY-f.y)*4/innerHeight,1)}
+onpointerup=onpointercancel=e=>{let f=fingers.get(e.pointerId);if(f)f.a.k=.18;fingers.delete(e.pointerId)}
+function step(dt){
+if(level<3){let row=rows.filter(b=>b.t).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0],near=row.men.reduce((a,b)=>Math.abs(z-a.z)<Math.abs(z-b.z)?a:b),a=sides[1];a.z+=clamp(clamp((z-near.z)/row.limit,1)-a.z,dt*[.65,1.45,3][level]);if(Math.abs(row.x-x)<.84&&a.k<=0)a.k=.2}
+for(let a of sides)a.k=Math.max(0,a.k-dt)
+if(delay>0){delay-=dt;if(delay<=0)$('note').textContent='';return}
+x+=u*dt;z+=v*dt
+if(Math.abs(z)>3.78){z=clamp(z,3.78);v*=-1}
+if(Math.abs(x)>7.78&&Math.abs(z)>1.2){x=clamp(x,7.78);u*=-1}
+if(Math.abs(x)>8.2){let t=+(x<0);points[t]++;$('score').textContent=points.join(' : ');$('note').textContent='GOL!';serve(t?-1:1);if(points[t]===5){$('note').textContent='';$('statusText').textContent=(t?'KIRMIZI':'MAVİ')+' KAZANDI!';menu(true)}return}
+for(let b of rows){let a=sides[b.t],d=b.t?-1:1,dx=x-b.x;if(Math.abs(dx)>.44)continue
+for(let m of b.men){let dz=z-m.z-a.z*b.limit;if(Math.abs(dz)>.44)continue
+let kick=a.k>.04&&dx*d>-.18,dir=kick?d:Math.sign(dx)||d
+x=b.x+dir*.445;u=dir*(kick?13:Math.max(4,Math.abs(u)*.88));v=clamp(v*.5+dz*13,8)
+}}
+}
+let last=performance.now()
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now
+if(running)for(let j=0;j<8&&running;j++)step(dt/8)
+let demo=!$('menu').hidden&&!started
+c.position.set(demo?-5:0,18,demo?12:7);c.lookAt(demo?-2:0,0,0);c.zoom=demo?1.16:1;c.updateProjectionMatrix()
+for(let b of rows){let a=sides[b.t];b.g.position.z=a.z*b.limit;b.g.rotation.z=(b.t?-1:1)*Math.sin(a.k*15.708)*.62;for(let m of b.men){m.h.position.x=b.x;m.h.position.z=m.z+b.g.position.z}}
+ball.position.x=sh.position.x=x;ball.position.z=sh.position.z=z;r.render(s,c);requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>
