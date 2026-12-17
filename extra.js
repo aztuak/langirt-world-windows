@@ -21,6 +21,7 @@ function tab(t){panel.replaceChildren();panel.hidden=false;add('h2',t);btn('✕'
 function launch(k,i){kind=k;$('mode').selectedIndex=i;start()}
 function career(){
  tab('Kariyer')
+ btn('Son 10 maç',matchHistory)
  add('p',P.name+' • '+P.games+' maç • '+P.wins+' galibiyet • '+P.goals+' gol')
  add('p','Sezon '+P.season+'  /  '+P.gamesL+' maç • '+P.pts+' puan • '+P.titles+' şampiyonluk')
  btn('Lig • '+['İzmir','Ankara','Bursa','Antalya','İstanbul'][P.gamesL]+' ile oyna',()=>launch('league',[0,1,1,2,2][P.gamesL]))
@@ -56,15 +57,40 @@ function settings(){
  add('p','Hassasiyet');let h=add('input','');h.type='range';h.min=2;h.max=8;h.value=P.sens;h.oninput=()=>{P.sens=+h.value;save()}
  btn('Ses • '+(P.sound?'Açık':'Kapalı'),()=>{P.sound=!P.sound;save();settings()})
 }
+function matchHistory(){
+ tab('Son 10 maç')
+ if(!P.recent?.length)add('p','İlk maçını tamamladığında sonuç burada görünecek.')
+ for(const game of P.recent||[]){
+  add('p',game.date+' • '+game.mode+' • '+game.score)
+ }
+ btn('Kariyere dön',career)
+}
 function finish(t){
+ const mode={cup:'Kupa',league:'Lig',net:'Ağ maçı',free:level===3?'İki oyuncu':'Tek oyuncu'}[kind]
+ const score=points.join(' – ')
+ const date=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'short'})
+ P.recent=[{date,mode,score},...(P.recent||[])].slice(0,10)
+ const oldGold=P.gold
  let msg=(t?'Kırmızı':P.name)+' kazandı • '+points.join(' – ')
  if(level<3){
  let won=!t;P.games++;P.wins+=+won;P.goals+=points[0];P.xp+=won?50:15;P.gold+=won?35:10
  msg+=won?'  +35 altın':'  +10 altın'
  if(kind==='cup'){P.round=won?P.round+1:0;if(P.round===3){P.cups++;P.gold+=150;P.round=0;msg='🏆 Kupa senin! +150 altın'}}
  if(kind==='league'){P.pts+=won?3:0;if(++P.gamesL===5){msg='Sezon sonu • '+P.pts+' puan';if(P.pts>=12){P.titles++;P.gems+=5;msg+=' • Şampiyon!'}P.gamesL=P.pts=0;P.season++}}
- save()}
+ }
+ save()
  $('statusText').textContent=msg;menu(true)
+ tab(mode+' • Maç sonu')
+ const result=add('strong',score)
+ result.style.cssText='display:block;font-size:38px;color:#64f2ce;letter-spacing:3px'
+ add('p',kind==='net'?(role===t?'Kazandın!':'Rakip kazandı'):(t?'Kırmızı':P.name)+' kazandı!')
+ if(level<3)add('p','+'+(P.gold-oldGold)+' altın • +'+(t?15:50)+' XP')
+ if(kind==='league'||kind==='cup'){
+  if(!msg.includes(score))add('p',msg.split(' +')[0])
+  btn('Kariyere dön',career)
+ }else if(kind==='free')btn('Rövanş ▶',()=>launch('free',level))
+ else btn('Yeni ağ maçı',online)
+ btn('Ana menü',closeTab)
 }
 function online(){
  tab('Ağ maçı');add('p','Hızlı eşleş veya arkadaşına oda kodunu gönder. Oda 3 dakika bekler.')

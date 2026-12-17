@@ -40,7 +40,19 @@ class GameWindow:Form {
  w.NavigationStarting+=(s,e)=>{if(e.Uri!=home)e.Cancel=true;};
  w.NavigationCompleted+=async(s,e)=>{
  web.Focus();
- if(test){var result=await w.ExecuteScriptAsync("(()=>{document.getElementById('go').click();return running && !!document.querySelector('canvas') && typeof keyboard==='function'})()");
+ if(test){var result=await w.ExecuteScriptAsync(@"(()=>{
+ $('go').click();
+ if(!running || !document.querySelector('canvas') || typeof keyboard!=='function')return false;
+ P.recent=[];
+ launch('free',1);
+ for(let n=0;n<5;n++){delay=0;x=8.3;z=0;step(.001)}
+ if(running || panel.hidden || P.recent[0]?.score!=='5 – 0')return false;
+ panel.querySelectorAll('button')[1].click();
+ if(!running || points.join()!=='0,0' || level!==1)return false;
+ for(let i=0;i<11;i++){launch('free',3);points=[i%5,5];finish(1)}
+ matchHistory();
+ return panel.querySelectorAll('p').length===10 && JSON.parse(localStorage.lw2).recent.length===10
+ })()");
  Environment.ExitCode=result=="true"?0:2;Close();}
  };
  w.Navigate(home);
