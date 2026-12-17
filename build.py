@@ -1,10 +1,10 @@
 from pathlib import Path
 def read(name):return Path(name).read_text(encoding='utf-8-sig')
 s=read('template.html').replace('03D','3D').replace('<header>',read('style.txt')+'<header>').replace('<select id=mode>','<div id=stats></div><select id=mode>').replace('</article></section>','''<nav id=tabs><button onclick="career()">Kariyer</button><button onclick="club()">Kulüp • Market</button><button onclick="settings()">Kontroller</button><button onclick="online()">Ağ maçı</button></nav></article><aside id=panel hidden></aside></section><div id=pad hidden><button id=stick>↕</button><div><button id=pass>Pas</button> <button id=shot>Şut</button></div></div>''')
-s=s.replace('function serve',read('extra.js')+'''
+s=s.replace('function serve',read('extra.js')+read('season.js')+read('language.js')+'''
 const oldTheme=$('theme').onchange
 $('theme').onchange=()=>{oldTheme();P.theme=$('theme').selectedIndex;save()}
-look();save()
+look();save();language()
 function serve''')
 s=s.replace('running=false;started=!end;',"""running=false;started=!end;fingers.clear();$('tabs').hidden=started;$('pad').hidden=true;document.querySelector('footer').hidden=false;""")
 s=s.replace("$('pause').onclick=()=>menu(false)","""function pauseGame(){if(live){disconnect();menu(true);$('statusText').textContent='Maçtan ayrıldın'}else menu(false)}

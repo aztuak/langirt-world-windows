@@ -6,7 +6,7 @@
 <footer><strong>↕ Sürükle · Dokun ve vur</strong><span>5 GOL</span><em id=opp>CPU</em></footer><div id=note></div>
 <section id=menu><article><small id=statusText>03D / MASA FUTBOLU</small><h1>LANGIRT<br><i>WORLD</i></h1>
 <select id=mode><option>Tek oyuncu · Kolay</option><option selected>Tek oyuncu · Orta</option><option>Tek oyuncu · Zor</option><option>İki kişi · Aynı ekran</option></select>
-<select id=theme><option>Premium · Gece stadı</option><option>Gerçekçi · Ahşap</option><option>Arcade · Neon</option></select>
+<select id=theme><option>Premium · Gece stadı</option><option>Gerçekçi · Ahşap</option><option>Arcade · Neon</option><option>Arctic · Aurora</option><option>Miami · Sunset</option></select>
 <button id=go>MAÇA BAŞLA ▶</button><button id=again hidden>Yeni maç</button></article></section><div id=rotate>↻ Oynamak için telefonu yatay çevir</div>
 <script>/*ENGINE*/</script><script>
 const $=id=>document.getElementById(id),T=THREE,r=new T.WebGLRenderer({alpha:true,antialias:true}),s=new T.Scene,c=new T.OrthographicCamera(-10,10,6,-6,.1,100)
@@ -26,7 +26,7 @@ rails.push(box(0,.13,d*4.23,16.9,.8,.46,dark));box(0,.55,d*4.23,16.9,.035,.06,0x
 line(0,d*3.78,15.5,.04);line(d*7.72,0,.04,7.56);line(d*5.95,0,.04,4.6)
 for(let e of [-1,1]){line(d*6.85,e*2.3,1.8,.04);rails.push(box(d*8.22,.13,e*2.7,.44,.8,2.6,dark));box(d*8.5,.15,e*1.4,1,.48,.08,white)}
 box(d*8.97,.16,0,.1,.55,2.9,d<0?blue:red);box(d*8.5,-.1,0,1,.15,2.8,dark)}
-$('theme').onchange=()=>{let i=$('theme').selectedIndex;pitch.material.color.set([0x006963,0x32824a,0x553bb0][i]);stripes.forEach(m=>m.material.color.set([0x08605e,0x297642,0x493395][i]));rails.forEach(m=>m.material.color.set([dark,0x98552c,0xff259a][i]))}
+$('theme').onchange=()=>{let i=$('theme').selectedIndex;pitch.material.color.set([0x006963,0x32824a,0x553bb0,0x187c99,0xac415d][i]);stripes.forEach(m=>m.material.color.set([0x08605e,0x297642,0x493395,0x156080,0x913456][i]));rails.forEach(m=>m.material.color.set([dark,0x98552c,0xff259a,0xa2f9ff,0xff9633][i]))}
 function shadow(a){let m=mesh(new T.CircleGeometry(a,20),0,0,.035,0);m.rotation.x=-Math.PI/2;m.material.transparent=true;m.material.opacity=.35;return m}
 let rows=[],sides=[{z:0,k:0},{z:0,k:0}]
 ;[-7,-5,-3,-1,1,3,5,7].forEach((x,i)=>{
@@ -49,7 +49,7 @@ r.domElement.onpointerdown=e=>{if(!running)return;let a=sides[+(level===3&&e.cli
 onpointermove=e=>{let f=fingers.get(e.pointerId);if(f)f.a.z=clamp(f.start+(e.clientY-f.y)*4/innerHeight,1)}
 onpointerup=onpointercancel=e=>{let f=fingers.get(e.pointerId);if(f)f.a.k=.18;fingers.delete(e.pointerId)}
 function step(dt){
-if(level<3){let row=rows.filter(b=>b.t).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0],near=row.men.reduce((a,b)=>Math.abs(z-a.z)<Math.abs(z-b.z)?a:b),a=sides[1];a.z+=clamp(clamp((z-near.z)/row.limit,1)-a.z,dt*[.65,1.45,3][level]);if(Math.abs(row.x-x)<.84&&a.k<=0)a.k=.2}
+if(level<3){let row=cpuRow(dt)}
 for(let a of sides)a.k=Math.max(0,a.k-dt)
 if(delay>0){delay-=dt;if(delay<=0)$('note').textContent='';return}
 x+=u*dt;z+=v*dt
