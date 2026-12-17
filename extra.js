@@ -106,7 +106,8 @@ function online(){
 function disconnect(){stage='';let w=socket;socket=null;live=false;role=-1;if(w)w.close()}
 function connect(url,key){
  disconnect()
- if(!(location.protocol==='http:'&&url==='ws://'+location.host+'/play')&&!/^wss:\/\//.test(url)||! /^(quick|create|(?:cup|rank|top):[a-f0-9]{32}|\d{6})$/.test(key))return $('net').textContent='Sunucu adresini ve oda seçimini kontrol et.'
+ if(url!==DEFAULT_SERVER&&url!==(location.protocol==='https:'?'wss://':'ws://')+location.host+'/play')return;
+ if(!(location.protocol==='http:'&&url==='ws://'+location.host+'/play')&&!/^wss:\/\//.test(url)||! /^(quick|create|(?:bcup|brank|btop|createAccount|restore|erase):[a-f0-9]{32}|\d{6})$/.test(key))return $('net').textContent='Sunucu adresini ve oda seçimini kontrol et.'
  let w;try{w=socket=new WebSocket(url)}catch{return $('net').textContent='Adres geçersiz'}
  $('net').textContent='Bağlanıyor…'
  w.onopen=()=>{if(socket!==w)return;P.url=url;save();w.send(key)}
@@ -115,7 +116,7 @@ function connect(url,key){
  if(socket!==w)return
  let m;try{m=JSON.parse(e.data)}catch{return}
  if(!m)return
- if(arenaMessage(m))return
+ if(betaReply(m,url,key)||arenaMessage(m))return
  if(!live&&m.wait){$('net').textContent=m.wait==='quick'?'Rakip bekleniyor':'Oda kodu • '+m.wait;return}
  if(!live&&[0,1].includes(m.role)){stage=m.stage||'';localZ=shotSeq=0;live=true;role=m.role;launch('net',3);return}
  if(!live||!Array.isArray(m)||!m.every(Number.isFinite))return
